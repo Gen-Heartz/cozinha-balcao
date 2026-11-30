@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cozinha — Pedidos em Tempo Real</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/">← Início</a>
+  <h1>👨‍🍳 Cozinha</h1>
+  <span class="conn" id="conn">● Ativo</span>
+</header>
+
+<main>
+  <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap;">
+    <button class="btn small" id="soundBtn" type="button">🔔 Ativar som de novos pedidos</button>
+    <span style="color:var(--muted); font-size:0.9rem; font-weight:700;" id="clock"></span>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-f="active" class="sel" type="button">Na fila</button>
+    <button data-f="pendente" type="button">Pendentes</button>
+    <button data-f="em_preparo" type="button">Em preparo</button>
+    <button data-f="pronto" type="button">Prontos</button>
+    <button data-f="all" type="button">Todos</button>
+  </div>
+
+  <div id="list"><!--SSR_LIST--></div>
+</main>
+
+<!--SSR_STATE-->
+<script src="/common.js"></script>
+<script src="/cozinha.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "pedidos-cafe",
+  "version": "2.1.0",
+  "description": "Sistema de pedidos em tempo real entre Caixa e Cozinha via rede local (Termux / Android)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=14"
+  },
+  "license": "MIT"
+}

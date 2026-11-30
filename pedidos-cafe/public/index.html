@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedidos Café — Caixa e Cozinha</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .hero { text-align: center; padding: 34px 16px 10px; }
+  .hero .cup { font-size: 3.4rem; line-height: 1; }
+  .hero h1 { margin: 10px 0 6px; font-size: 1.7rem; }
+  .hero p { color: var(--muted); margin: 0; }
+  .wrap { max-width: 560px; margin: 18px auto 32px; padding: 0 16px; display: grid; gap: 14px; }
+  .choice {
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .choice:active { transform: scale(0.98); }
+  .choice .icon { font-size: 2.3rem; }
+  .choice h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .choice p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="cup">☕</div>
+    <h1>Pedidos Café</h1>
+    <p>Escolha a função deste aparelho:</p>
+  </div>
+
+  <div class="wrap">
+    <a class="choice" href="/caixa">
+      <div class="icon">🧾</div>
+      <div>
+        <h2>Caixa / Atendimento</h2>
+        <p>Anotar pedidos das mesas ou balcão e enviar para a cozinha.</p>
+      </div>
+    </a>
+
+    <a class="choice" href="/cozinha">
+      <div class="icon">👨‍🍳</div>
+      <div>
+        <h2>Cozinha</h2>
+        <p>Receber pedidos na hora com aviso sonoro e marcar como pronto.</p>
+      </div>
+    </a>
+
+    <div class="lan-box" id="lanBox">
+      <strong>📡 Acesso em outros aparelhos no mesmo Wi-Fi:</strong>
+      <div id="lanLinks" style="margin-top:6px; color:var(--muted);">Detectando IP da rede local…</div>
+    </div>
+  </div>
+
+  <script src="/common.js"></script>
+  <script>
+    (function () {
+      var box = document.getElementById('lanLinks');
+      api('/api/info', function (err, info) {
+        if (err || !info) {
+          box.textContent = 'Servidor ativo.';
+          return;
+        }
+        var ips = (info && info.ips && info.ips.length) ? info.ips : [];
+        var port = info.port || 3000;
+        if (!ips.length) {
+          box.innerHTML = 'Conecte o celular ao Wi-Fi e abra no outro aparelho usando <b>http://IP-DESTE-CELULAR:' + port + '/cozinha</b>.';
+          return;
+        }
+        var ip = ips[0];
+        var urlCozinha = 'http://' + ip + ':' + port + '/cozinha';
+        var urlCaixa = 'http://' + ip + ':' + port + '/caixa';
+        box.innerHTML =
+          '<div style="margin-top:4px; color:var(--ink);">Digite no navegador do outro celular (use <b>http://</b>):</div>' +
+          '<div class="lan-row"><div><small style="color:var(--muted);display:block">Cozinha:</small><code>' + esc(urlCozinha) + '</code></div>' +
+          '<button class="btn ghost small" type="button" data-copy="' + esc(urlCozinha) + '">Copiar</button></div>' +
+          '<div class="lan-row"><div><small style="color:var(--muted);display:block">Caixa:</small><code>' + esc(urlCaixa) + '</code></div>' +
+          '<button class="btn ghost small" type="button" data-copy="' + esc(urlCaixa) + '">Copiar</button></div>' +
+          (ips.length > 1 ? '<div style="margin-top:8px;font-size:0.8rem;color:var(--muted);">Outros IPs detectados: ' + esc(ips.slice(1).join(', ')) + '</div>' : '');
+        each(box.querySelectorAll('[data-copy]'), function (b) {
+          b.onclick = function () { copyText(b.getAttribute('data-copy')); };
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

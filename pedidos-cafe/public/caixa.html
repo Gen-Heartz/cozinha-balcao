@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caixa — Novo Pedido</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/">← Início</a>
+  <h1>🧾 Caixa</h1>
+  <span class="conn" id="conn">● Ativo</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Novo pedido</h2>
+
+    <label for="mesa">Mesa / Balcão / Cliente</label>
+    <input id="mesa" type="text" placeholder="Ex.: 5, Balcão, Viagem ou nome do cliente" autocomplete="off">
+    <div class="mesas" id="mesas"></div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
+      <label style="margin:0;">Cardápio rápido — toque para adicionar</label>
+      <button class="btn ghost small" id="editMenuBtn" type="button" style="padding:4px 10px; min-height:30px; font-size:0.8rem;">✏️ Editar atalhos</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="menuEditor" style="display:none; margin-top:8px;">
+      <div style="display:flex; gap:8px;">
+        <input id="newMenuInput" type="text" placeholder="Novo item no atalho (ex.: X-Bacon)" autocomplete="off">
+        <button class="btn small" id="addMenuBtn" type="button">＋ Salvar</button>
+      </div>
+      <small style="color:var(--muted); display:block; margin-top:4px;">Toque num item vermelho acima para removê-lo dos atalhos.</small>
+    </div>
+
+    <label>Itens do pedido</label>
+    <div id="items"></div>
+    <button class="btn ghost block" id="addItem" type="button" style="margin-top:8px;">＋ Digitar outro prato / bebida</button>
+
+    <label for="obs">Observação geral do pedido (opcional)</label>
+    <textarea id="obs" rows="2" placeholder="Ex.: trazer tudo junto, para viagem, guardanapo extra…"></textarea>
+
+    <div style="height:14px"></div>
+    <button class="btn block" id="send" type="button">📤 Enviar pedido para a Cozinha</button>
+  </section>
+
+  <section class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <h2 style="margin:0;">Pedidos em andamento</h2>
+      <button class="btn ghost small" id="clearDoneBtn" type="button">🧹 Limpar finalizados</button>
+    </div>
+    <div id="list"><!--SSR_LIST--></div>
+  </section>
+</main>
+
+<!--SSR_STATE-->
+<script src="/common.js"></script>
+<script src="/caixa.js"></script>
+</body>
+</html>
