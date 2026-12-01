@@ -163,6 +163,14 @@ function setConnStatus(ok) {
   }
 }
 
+// Service worker: permite instalar o site como aplicativo (Android/iOS) e abrir mesmo offline.
+// Só registra em contexto seguro (https ou localhost) — em http na rede local o navegador não permite.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  try {
+    navigator.serviceWorker.register('/sw.js').then(null, function () {});
+  } catch (_) {}
+}
+
 // Tempo real duplo: SSE (instantâneo, já traz os pedidos no próprio pacote!) + Polling XHR a cada 2.5s
 function connectLive(handlers) {
   handlers = handlers || {};

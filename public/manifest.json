@@ -1,0 +1,14 @@
+{
+  "name": "Pedidos Café — Caixa e Cozinha",
+  "short_name": "Pedidos Café",
+  "description": "Anote pedidos no caixa e receba na cozinha em tempo real.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf6f0",
+  "theme_color": "#b84d18",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -43,6 +43,33 @@ O terminal vai mostrar algo assim:
 
 ---
 
+## 📲 Instalar como aplicativo (Android e iOS)
+
+O sistema agora é um **PWA**: cada tela pode virar um "aplicativo" com ícone próprio na tela inicial, abrindo em tela cheia (sem a barra do navegador).
+
+- **Android (Chrome):** abra a tela desejada (ex.: `http://IP:3000/cozinha`) → menu **⋮** → **"Adicionar à tela inicial"** (ou "Instalar app").
+- **iPhone/iPad (Safari):** abra a tela desejada → botão **Compartilhar** (quadrado com seta) → **"Adicionar à Tela de Início"**.
+
+Instalando a partir de `/cozinha` o app abre direto na Cozinha; a partir de `/caixa`, direto no Caixa — cada um com seu nome e ícone.
+
+> **Observação:** em `http://` na rede local, o atalho instalado funciona normalmente, mas o botão automático "Instalar app" do Chrome e o cache offline (service worker) só são ativados quando o site é servido por **https** (ou localhost). Na rede Wi-Fi local, use o caminho manual "Adicionar à tela inicial" descrito acima.
+
+### 🔊 Som da cozinha
+
+O alerta de novo pedido na cozinha agora toca **3 toques "ding-dong" em volume máximo** (bem mais alto que antes) + vibração longa. Lembre-se de tocar em **"🔔 Ativar som de novos pedidos"** uma vez após abrir a tela (exigência dos navegadores) e deixar o volume de mídia do aparelho no máximo.
+
+### ✏️ Se editar os arquivos da pasta `public/`
+
+Os arquivos web continuam embutidos no `server.js`. Depois de editar qualquer arquivo em `public/` (incluindo ícones), rode:
+
+```bash
+npm run build
+```
+
+Isso regenera os blocos `EMBEDDED_FILES` e `EMBEDDED_BINARY` do `server.js` automaticamente.
+
+---
+
 ## ⚠️ Checklist importante para funcionar de primeira
 
 1. **NÃO aperte `Ctrl+C` (`^C`) no Termux** depois do `npm start`! Quando você aperta `Ctrl+C`, o servidor desliga e o navegador não encontra mais a página.

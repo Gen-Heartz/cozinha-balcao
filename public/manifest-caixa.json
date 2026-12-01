@@ -1,0 +1,14 @@
+{
+  "name": "Caixa — Pedidos Café",
+  "short_name": "Caixa",
+  "description": "Anote os pedidos das mesas e envie direto para a cozinha.",
+  "start_url": "/caixa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf6f0",
+  "theme_color": "#b84d18",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

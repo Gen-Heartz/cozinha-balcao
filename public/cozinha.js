@@ -45,24 +45,32 @@ soundBtn.onclick = function () {
 
 function beep() {
   if (navigator.vibrate) {
-    try { navigator.vibrate([220, 100, 220]); } catch (_) {}
+    try { navigator.vibrate([300, 120, 300, 120, 400]); } catch (_) {}
   }
   if (!soundOn || !audioCtx) return;
   try {
     if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
     var t = audioCtx.currentTime;
-    var notes = [{ off: 0, freq: 784 }, { off: 0.18, freq: 1046.5 }];
+    // Campainha ALTA: 3 toques "ding-dong" em volume máximo (onda quadrada soa bem mais forte que a senoidal)
+    var notes = [];
+    for (var r = 0; r < 3; r++) {
+      var base = r * 0.55;
+      notes.push({ off: base, freq: 784 });
+      notes.push({ off: base + 0.22, freq: 1046.5 });
+    }
     each(notes, function (n) {
       var o = audioCtx.createOscillator();
       var g = audioCtx.createGain();
-      o.type = 'sine';
+      o.type = 'square';
       o.frequency.value = n.freq;
-      g.gain.setValueAtTime(0.3, t + n.off);
-      g.gain.exponentialRampToValueAtTime(0.001, t + n.off + 0.22);
+      g.gain.setValueAtTime(0.001, t + n.off);
+      g.gain.exponentialRampToValueAtTime(0.95, t + n.off + 0.02);
+      g.gain.setValueAtTime(0.95, t + n.off + 0.16);
+      g.gain.exponentialRampToValueAtTime(0.001, t + n.off + 0.3);
       o.connect(g);
       g.connect(audioCtx.destination);
       o.start(t + n.off);
-      o.stop(t + n.off + 0.24);
+      o.stop(t + n.off + 0.32);
     });
   } catch (_) {}
 }
