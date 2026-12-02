@@ -82,10 +82,13 @@
           return;
         }
         var ip = ips[0];
-        var urlCozinha = 'http://' + ip + ':' + port + '/cozinha';
-        var urlCaixa = 'http://' + ip + ':' + port + '/caixa';
+        // Mantém o protocolo/porta pelos quais esta página foi aberta (http:3000 ou https:3443)
+        var proto = location.protocol === 'https:' ? 'https://' : 'http://';
+        if (location.port) port = location.port;
+        var urlCozinha = proto + ip + ':' + port + '/cozinha';
+        var urlCaixa = proto + ip + ':' + port + '/caixa';
         box.innerHTML =
-          '<div style="margin-top:4px; color:var(--ink);">Digite no navegador do outro celular (use <b>http://</b>):</div>' +
+          '<div style="margin-top:4px; color:var(--ink);">Digite no navegador do outro celular:</div>' +
           '<div class="lan-row"><div><small style="color:var(--muted);display:block">Cozinha:</small><code>' + esc(urlCozinha) + '</code></div>' +
           '<button class="btn ghost small" type="button" data-copy="' + esc(urlCozinha) + '">Copiar</button></div>' +
           '<div class="lan-row"><div><small style="color:var(--muted);display:block">Caixa:</small><code>' + esc(urlCaixa) + '</code></div>' +
