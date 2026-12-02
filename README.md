@@ -85,6 +85,15 @@ Em `http://` (sem https), Chrome e Brave **ignoram o manifesto e o service worke
 
 O alerta de novo pedido na cozinha agora toca **3 toques "ding-dong" em volume máximo** (bem mais alto que antes) + vibração longa. Lembre-se de tocar em **"🔔 Ativar som de novos pedidos"** uma vez após abrir a tela (exigência dos navegadores) e deixar o volume de mídia do aparelho no máximo.
 
+### 📴 Tela sempre ligada
+
+As telas da **Cozinha** e do **Caixa** agora impedem automaticamente que o celular/tablet apague a tela:
+
+- Em **https** (ou com a flag da Opção A): usa a *Wake Lock API* do navegador — ativa sozinha ao abrir a página e reativa ao voltar para a aba;
+- Em **http** comum ou navegadores antigos: usa um vídeo invisível em loop, ativado no **primeiro toque na tela** (regra dos navegadores).
+
+Quando ativar, aparece o aviso *"📱 Tela permanecerá sempre ligada"*. Dica extra: se o aparelho fica sempre na tomada, você também pode ativar **Opções do desenvolvedor → Permanecer ativo** no Android.
+
 ### ✏️ Se editar os arquivos da pasta `public/`
 
 Os arquivos web continuam embutidos no `server.js`. Depois de editar qualquer arquivo em `public/` (incluindo ícones), rode:

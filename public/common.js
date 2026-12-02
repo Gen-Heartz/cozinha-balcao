@@ -163,6 +163,95 @@ function setConnStatus(ok) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Tela sempre ligada: impede o celular/tablet de apagar a tela enquanto a
+// página da Cozinha ou do Caixa estiver aberta.
+// 1º tenta a Wake Lock API (Chrome/Brave em https ou localhost);
+// se não houver, usa um vídeo invisível em loop (funciona até em http e iOS antigo).
+var _wakeLock = null;
+var _noSleepVideo = null;
+var _keepAwakeAvisado = false;
+
+function _avisaTelaLigada() {
+  if (_keepAwakeAvisado) return;
+  _keepAwakeAvisado = true;
+  toast('📱 Tela permanecerá sempre ligada');
+}
+
+function _tentaWakeLockAPI() {
+  if (!(navigator.wakeLock && navigator.wakeLock.request)) return false;
+  try {
+    navigator.wakeLock.request('screen').then(function (s) {
+      _wakeLock = s;
+      _avisaTelaLigada();
+    }, function () {
+      _ligaVideoNoSleep();
+    });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function _ligaVideoNoSleep() {
+  if (_noSleepVideo || !document.body) return;
+  try {
+    var v = document.createElement('video');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('muted', '');
+    v.muted = true;
+    v.loop = true;
+    v.src = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANDbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAD6AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAm10cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAD6AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAA+gAAAAAAABAAAAAAHlbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAABAABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABkG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAVBzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM1OS4zNy4xMDAgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAe/+EAFmdCwB7ZHsBEAAADAAQAAAMAEDxYuSABAAVoy4PLIAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAAWOAAAFjgAAABhzdHRzAAAAAAAAAAEAAAAIAAAgAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAAIAAAAAQAAADRzdHN6AAAAAAAAAAAAAAAIAAAChgAAAAoAAAAKAAAACQAAAAkAAAAJAAAACQAAAAkAAAAUc3RjbwAAAAAAAAABAAADcwAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNTkuMjcuMTAwAAAACGZyZWUAAALPbWRhdAAAAnAGBf//bNxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMwOTUgYmFlZTQwMCAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjIgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTIgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAOZYiEBX///w9FAAFC34AAAAAGQZo4CvqAAAAABkGaVAK+oAAAAAVBmmAV9QAAAAVBmoAU9QAAAAVBmqAU9QAAAAVBmsAU9QAAAAVBmuAS9Q==';
+    v.style.position = 'fixed';
+    v.style.left = '0';
+    v.style.bottom = '0';
+    v.style.width = '2px';
+    v.style.height = '2px';
+    v.style.opacity = '0.01';
+    v.style.pointerEvents = 'none';
+    document.body.appendChild(v);
+    var p = v.play();
+    if (p && p.then) {
+      p.then(function () {
+        _noSleepVideo = v;
+        _avisaTelaLigada();
+      }, function () {
+        // Navegador exige um toque do usuário antes de tocar vídeo: tentamos de novo no 1º toque
+        if (v.parentNode) v.parentNode.removeChild(v);
+      });
+    } else {
+      _noSleepVideo = v;
+      _avisaTelaLigada();
+    }
+  } catch (_) {}
+}
+
+function keepScreenAwake() {
+  if (!_tentaWakeLockAPI()) _ligaVideoNoSleep();
+}
+
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+  keepScreenAwake();
+} else {
+  document.addEventListener('DOMContentLoaded', keepScreenAwake);
+}
+
+// A Wake Lock é liberada quando a aba fica em segundo plano: readquire ao voltar
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible') keepScreenAwake();
+});
+
+// O vídeo de reserva só pode começar após o 1º toque na tela (regra dos navegadores)
+function _gestoKeepAwake() {
+  keepScreenAwake();
+  if (_wakeLock || _noSleepVideo) {
+    document.removeEventListener('touchstart', _gestoKeepAwake);
+    document.removeEventListener('click', _gestoKeepAwake);
+  }
+}
+document.addEventListener('touchstart', _gestoKeepAwake);
+document.addEventListener('click', _gestoKeepAwake);
+
 // Service worker: permite instalar o site como aplicativo (Android/iOS) e abrir mesmo offline.
 // Só registra em contexto seguro (https ou localhost) — em http na rede local o navegador não permite.
 if ('serviceWorker' in navigator && window.isSecureContext) {
