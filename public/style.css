@@ -419,6 +419,36 @@ button {
 .conn.off {
   background: var(--red);
   color: #fff;
+  animation: pulseConn 1.2s ease-in-out infinite;
+}
+
+@keyframes pulseConn {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Faixa vermelha de desconexão (Cozinha e Caixa) */
+.offline-banner {
+  background: var(--red);
+  color: #fff;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.offline-banner strong {
+  display: block;
+  font-size: 1.02rem;
+  margin-bottom: 2px;
+}
+
+.offline-banner[hidden] {
+  display: none;
+}
+
+body.is-offline main {
+  opacity: 0.78;
 }
 
 /* Caixa de endereços da rede local */

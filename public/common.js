@@ -35,7 +35,7 @@ function api(path, opts, cb) {
 
   var xhr = new XMLHttpRequest();
   xhr.open(method, url, true);
-  xhr.timeout = 8000;
+  xhr.timeout = opts.timeout || 8000;
   if (opts.body) {
     xhr.setRequestHeader('Content-Type', 'application/json; charset=UTF-8');
   }
@@ -151,17 +151,119 @@ function fallbackCopy(txt) {
   if (ta.parentNode) ta.parentNode.removeChild(ta);
 }
 
+// ---------------------------------------------------------------------------
+// Estado da conexão com o servidor (Cozinha e Caixa).
+// Regra: NUNCA mostrar "Conectado" sem ter recebido resposta recente do
+// servidor. Se o aparelho perder o Wi-Fi, o servidor for desligado ou a
+// rede cair, o selo fica vermelho ("✕ Desconectado"), aparece a faixa
+// vermelha no topo e o usuário é avisado com toast + vibração.
+var _connOk = false;
+var _connEverOk = false;
+var _connHasFailed = false;
+var _connOfflineShown = false;
+var _lastOkAt = 0;
+var _pollFails = 0;
+
+function isConnected() {
+  return _connOk;
+}
+
 function setConnStatus(ok) {
-  var badge = document.getElementById('conn');
-  if (!badge) return;
+  var was = _connOk;
+  _connOk = !!ok;
   if (ok) {
-    badge.textContent = '● Conectado';
-    badge.className = 'conn';
-  } else {
-    badge.textContent = '○ Reconectando…';
-    badge.className = 'conn off';
+    _lastOkAt = Date.now();
+    _pollFails = 0;
+    _connHasFailed = false;
+  }
+
+  var badge = document.getElementById('conn');
+  if (badge) {
+    if (ok) {
+      badge.textContent = '● Conectado';
+      badge.className = 'conn';
+    } else if (!_connEverOk && !_connHasFailed) {
+      badge.textContent = '○ Conectando…';
+      badge.className = 'conn off';
+    } else {
+      badge.textContent = '✕ Desconectado';
+      badge.className = 'conn off';
+    }
+  }
+
+  // Faixa vermelha só aparece com falha confirmada (não no "Conectando…" inicial).
+  var showOffline = !ok && (_connEverOk || _connHasFailed);
+
+  var banner = document.getElementById('offlineBanner');
+  if (banner) {
+    if (showOffline) {
+      banner.hidden = false;
+      banner.style.display = 'block';
+    } else {
+      banner.hidden = true;
+      banner.style.display = 'none';
+    }
+  }
+
+  if (document.body && document.body.classList) {
+    if (showOffline) {
+      document.body.classList.add('is-offline');
+    } else {
+      document.body.classList.remove('is-offline');
+    }
+  }
+
+  if (was !== _connOk) {
+    if (!_connOk && _connEverOk && !_connOfflineShown) {
+      _connOfflineShown = true;
+      toast('⚠️ Sem conexão com o servidor — verificando…');
+      if (navigator.vibrate) {
+        try { navigator.vibrate([120, 60, 120]); } catch (_) {}
+      }
+    } else if (_connOk && _connOfflineShown) {
+      _connOfflineShown = false;
+      toast('✅ Conexão restabelecida!');
+    }
+    if (_connOk) _connEverOk = true;
+  } else if (_connOk) {
+    _connEverOk = true;
   }
 }
+
+// Vigia contínuo: se ficar mais de 6s sem nenhuma resposta do servidor
+// (poll + SSE), considera desconectado — mesmo que nenhum erro tenha
+// chegado explicitamente (ex.: Wi-Fi caiu e o pedido ficou pendurado).
+setInterval(function () {
+  if (document.hidden) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (_connOk) setConnStatus(false);
+    return;
+  }
+  if (_connOk && _lastOkAt && (Date.now() - _lastOkAt > 6000)) {
+    setConnStatus(false);
+  }
+}, 1000);
+
+// Eventos do navegador: Wi-Fi desligado / dados móveis desligados etc.
+window.addEventListener('offline', function () {
+  _connHasFailed = true;
+  setConnStatus(false);
+});
+window.addEventListener('online', function () {
+  // O connectLive() escuta este evento e faz um poll imediato.
+  // Se ainda não houver connectLive, apenas marca como desconectado
+  // até a primeira resposta (nunca assume conectado sozinho).
+  if (!_connEverOk) setConnStatus(false);
+});
+
+// Estado inicial: nunca nasce "conectado". Só vira verde após a
+// primeira resposta real do servidor (poll ou SSE).
+(function _initConnState() {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    _connHasFailed = true;
+  }
+  setConnStatus(false);
+})();
 
 // ---------------------------------------------------------------------------
 // Tela sempre ligada: impede o celular/tablet de apagar a tela enquanto a
@@ -261,9 +363,12 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 }
 
 // Tempo real duplo: SSE (instantâneo, já traz os pedidos no próprio pacote!) + Polling XHR a cada 2.5s
+// A conexão só é considerada OK quando chega resposta real (poll ou SSE).
+// Qualquer falha no poll marca DESCONECTADO na hora — nunca mantém o verde.
 function connectLive(handlers) {
   handlers = handlers || {};
   var es = null;
+  var pollInFlight = false;
 
   function handlePayload(raw) {
     setConnStatus(true);
@@ -284,10 +389,21 @@ function connectLive(handlers) {
   }
 
   function pollOnce() {
-    api('/api/orders', function (err, list) {
+    if (pollInFlight) return;
+    pollInFlight = true;
+    api('/api/orders', { timeout: 4000 }, function (err, list) {
+      pollInFlight = false;
       if (!err && Object.prototype.toString.call(list) === '[object Array]') {
         setConnStatus(true);
         if (handlers.onOrders) handlers.onOrders(list);
+      } else {
+        _pollFails++;
+        _connHasFailed = true;
+        // Falha no poll = sem contato com o servidor: mostra desconectado.
+        setConnStatus(false);
+        if (handlers.onConnChange) {
+          try { handlers.onConnChange(false); } catch (_) {}
+        }
       }
     });
   }
@@ -295,11 +411,18 @@ function connectLive(handlers) {
   if (typeof window.EventSource !== 'undefined') {
     try {
       es = new EventSource('/api/events');
+      es.onopen = function () {
+        setConnStatus(true);
+      };
       es.addEventListener('init', function (e) { handlePayload(e.data); });
       es.addEventListener('orders', function (e) { handlePayload(e.data); });
       es.addEventListener('connected', function (e) {
         setConnStatus(true);
         if (e && e.data) handlePayload(e.data);
+      });
+      es.addEventListener('ping', function () {
+        // Batimento do servidor: prova que o canal SSE está vivo.
+        setConnStatus(true);
       });
       es.addEventListener('order:new', function (e) {
         setConnStatus(true);
@@ -317,7 +440,8 @@ function connectLive(handlers) {
         } catch (_) {}
       });
       es.onerror = function () {
-        // Faz poll imediato via XHR mesmo se o SSE oscilar
+        // SSE caiu: verifica na hora via XHR. Se o XHR também falhar,
+        // o pollOnce marca DESCONECTADO (e o vigia de 6s garante o resto).
         pollOnce();
       };
 
@@ -338,5 +462,13 @@ function connectLive(handlers) {
 
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') pollOnce();
+  });
+
+  window.addEventListener('online', function () {
+    pollOnce();
+  });
+  window.addEventListener('offline', function () {
+    _connHasFailed = true;
+    setConnStatus(false);
   });
 }
