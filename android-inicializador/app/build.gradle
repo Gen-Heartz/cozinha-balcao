@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.genheartz.pedidoscafe'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.genheartz.pedidoscafe'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Nenhuma dependência externa: só framework Android (WebView, JSON, rede).
+// Isso mantém o APK pequeno e o build rápido no GitHub Actions.
+dependencies {
+}

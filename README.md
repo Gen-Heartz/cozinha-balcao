@@ -12,6 +12,18 @@ Sistema leve em **Node.js puro (zero dependências)** para comunicação instant
 
 ---
 
+## 📱 Jeito mais fácil: app Inicializador (APK, sem Termux)
+
+[`android-inicializador/`](android-inicializador/README.md) é um aplicativo Android que elimina o Termux e os comandos:
+
+1. Instale o APK `PedidosCafe-Inicializador.apk` (baixável na aba **Releases** do GitHub ou como artefato do workflow **Build APK Inicializador** em Actions — ele é compilado automaticamente pelo GitHub Actions).
+2. Abra o app e toque em **▶ INICIAR**: ele baixa a versão mais nova deste projeto direto do GitHub, inicia o servidor **dentro do próprio celular** e abre a tela (Início, Caixa ou Cozinha) numa WebView.
+3. Para os outros aparelhos, o app mostra os endereços `http://IP:3000/caixa` e `http://IP:3000/cozinha` no mesmo Wi-Fi. Os pedidos ficam salvos no aparelho, mesmo ao atualizar o projeto pelo botão **“Atualizar do GitHub”**.
+
+Detalhes, arquitetura e como compilar: [`android-inicializador/README.md`](android-inicializador/README.md).
+
+---
+
 ## 🚀 Como rodar no Termux
 
 Dentro da sua pasta (ex.: `~/projetos/Café-Pedidos`), basta atualizar o arquivo **`server.js`** e rodar:
