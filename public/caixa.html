@@ -17,8 +17,13 @@
 <header class="top">
   <a class="back" href="/">← Início</a>
   <h1>🧾 Caixa</h1>
-  <span class="conn" id="conn">● Ativo</span>
+  <span class="conn off" id="conn">○ Conectando…</span>
 </header>
+
+<div class="offline-banner" id="offlineBanner" role="alert" aria-live="assertive" hidden>
+  <strong>✕ Desconectado — sem contato com o servidor</strong>
+  Este aparelho perdeu a conexão com o servidor (verifique o Wi-Fi e se o servidor está ligado). Não envie pedidos até o selo ficar verde novamente. Tentando reconectar automaticamente…
+</div>
 
 <main>
   <section class="card">

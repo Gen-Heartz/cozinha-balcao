@@ -1,7 +1,7 @@
 // Service worker do Pedidos Café — permite instalar como aplicativo e abrir as telas offline.
 // As rotas /api/ (pedidos, SSE) NUNCA passam pelo cache: sempre vão direto ao servidor.
 
-var CACHE = 'pedidos-cafe-v1';
+var CACHE = 'pedidos-cafe-v2';
 var ASSETS = [
   '/', '/caixa', '/cozinha',
   '/style.css', '/common.js', '/caixa.js', '/cozinha.js',
