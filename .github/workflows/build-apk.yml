@@ -58,7 +58,17 @@ jobs:
         working-directory: android-inicializador
         run: gradle wrapper --gradle-version 8.7 --distribution-type bin
 
-      - name: Compilar APK (debug, instalável)
+      - name: Compilar recursos (processDebugResources)
+        working-directory: android-inicializador
+        run: ./gradlew :app:processDebugResources --no-daemon --stacktrace
+
+      - name: Compilar Java (compileDebugJavaWithJavac)
+        if: success()
+        working-directory: android-inicializador
+        run: ./gradlew :app:compileDebugJavaWithJavac --no-daemon --stacktrace
+
+      - name: Compilar APK (assembleDebug)
+        if: success()
         working-directory: android-inicializador
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
