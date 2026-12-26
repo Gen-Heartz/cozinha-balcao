@@ -22,7 +22,11 @@ Os pedidos e o cardápio ficam salvos **dentro do app** (`data/orders.json` e `d
 3. Abra **Pedidos Café** → escolha a tela (Início, 🧾 Caixa ou 👨‍🍳 Cozinha) → **▶ INICIAR**.
 4. Pronto: a tela abre sozinha. Nos outros celulares do Wi-Fi, abra o endereço mostrado (ex.: `http://192.168.1.50:3000/cozinha`).
 
-Enquanto o servidor estiver rodando, fica uma notificação fixa “☕ Pedidos Café — servidor rodando”. É ela que mantém o servidor ativo com a tela em segundo plano. Para desligar, use o botão **⏹ Parar servidor** no app (ou a ação **Parar** na notificação).
+Enquanto o servidor estiver rodando, fica uma notificação fixa “☕ Pedidos Café — servidor rodando”. É ela que mantém o servidor ativo com a tela em segundo plano. **Só fechar ou voltar da tela não desliga**: o app continua servindo os outros aparelhos de propósito. Para desligar de vez:
+
+- na tela inicial do Inicializador: **⏹ Parar servidor** (para o servidor, mas deixa o app aberto), ou
+- **🚪 Desligar servidor e fechar o app** (para tudo e sai), ou
+- na notificação fixa: ação **Parar**.
 
 ---
 

@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     private Button btnStart;
     private Button btnUpdate;
     private Button btnStop;
+    private Button btnExit;
     private Button btnOpen;
     private Button btnCopy;
 
