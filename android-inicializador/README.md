@@ -83,5 +83,5 @@ gradle wrapper --gradle-version 8.7 --distribution-type bin   # uma vez, se não
 ## Versões
 | App | Versão |
 |---|---|
-| Inicializador Android | 1.0.0 (`versionCode 1`) |
+| Inicializador Android | 1.0.1 (`versionCode 2`) — botão “Desligar servidor e fechar o app” |
 | Projeto web servido | branch `main` (servidor compatível com o `server.js` v2.1.0) |

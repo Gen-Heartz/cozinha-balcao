@@ -91,6 +91,25 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <Button
+            android:id="@+id/btnExit"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:background="#241B13"
+            android:text="🚪 Desligar servidor e fechar o app"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Só fechar/voltar da tela NÃO desliga o servidor (a notificação mantém ele no ar para os outros aparelhos). Para desligar de vez: botão vermelho acima ou Desligar e sair."
+            android:textColor="#6F6355"
+            android:textSize="12sp" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

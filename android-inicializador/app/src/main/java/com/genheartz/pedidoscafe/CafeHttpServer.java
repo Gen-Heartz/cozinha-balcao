@@ -391,7 +391,7 @@ public class CafeHttpServer {
             JSONObject body = new JSONObject();
             body.put("ok", true);
             body.put("versao", "2.1.0");
-            body.put("app", "Inicializador Android 1.0.0");
+            body.put("app", "Inicializador Android 1.0.1");
             body.put("pedidos", store.countOrders());
             body.put("ips", new JSONArray(detectLocalIPs()));
             sendJson(out, 200, body);

@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
         btnStart = findViewById(R.id.btnStart);
         btnUpdate = findViewById(R.id.btnUpdate);
         btnStop = findViewById(R.id.btnStop);
+        btnExit = findViewById(R.id.btnExit);
         btnOpen = findViewById(R.id.btnOpen);
         btnCopy = findViewById(R.id.btnCopy);
         txtLog.setMovementMethod(new ScrollingMovementMethod());
@@ -119,6 +120,18 @@ public class MainActivity extends Activity {
                 stopService(new Intent(MainActivity.this, PedidosService.class));
                 ServerManager.log("⏹ Servidor parado pelo usuário.");
                 refreshUi();
+            }
+        });
+        btnExit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Desliga DE VEZ: para o serviço (o onDestroy dele derruba o
+                // servidor e some a notificação) e fecha o app.
+                // Só voltar/fechar a tela NÃO faz isso, porque o serviço em
+                // primeiro plano continua rodando de propósito.
+                ServerManager.log("🚪 Desligando servidor e fechando o app…");
+                stopService(new Intent(MainActivity.this, PedidosService.class));
+                finishAffinity();
             }
         });
         btnOpen.setOnClickListener(new View.OnClickListener() {
@@ -301,6 +314,7 @@ public class MainActivity extends Activity {
         }
         btnStart.setText(running ? "📱 Abrir tela no aparelho" : "▶  INICIAR");
         btnStop.setEnabled(running && !busy);
+        btnExit.setEnabled(!busy);
         btnOpen.setEnabled(running && !busy);
         btnStart.setEnabled(!busy);
         btnUpdate.setEnabled(!busy);
