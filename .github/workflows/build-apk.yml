@@ -58,31 +58,19 @@ jobs:
         working-directory: android-inicializador
         run: gradle wrapper --gradle-version 8.7 --distribution-type bin
 
-      - name: Compilar APK (debug, instalável)
+      - name: Compilar recursos (processDebugResources)
         working-directory: android-inicializador
-        run: |
-          set +e
-          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
-          code=${PIPESTATUS[0]}
-          if [ "$code" -ne 0 ]; then
-            echo "## ❌ Erro de compilação" >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-            grep -i -E "error:|FAILED|e: file|Caused by:|What went wrong|Execution failed|warning: " /tmp/build.log | head -120 >> "$GITHUB_STEP_SUMMARY" || true
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-            python3 - <<'PY'
-            import re
-            shown = 0
-            for line in open('/tmp/build.log', encoding='utf-8', errors='replace'):
-                line = line.rstrip()
-                if re.search(r'error:|FAILED|e: file|Caused by:|What went wrong|Execution failed', line, re.I):
-                    msg = line.replace('%', '%25').replace('\r', ' ').replace('\n', ' ')
-                    print(f"::error title=Build::" + msg[:400])
-                    shown += 1
-                    if shown >= 30:
-                        break
-            PY
-          fi
-          exit $code
+        run: ./gradlew :app:processDebugResources --no-daemon --stacktrace
+
+      - name: Compilar Java (compileDebugJavaWithJavac)
+        if: success()
+        working-directory: android-inicializador
+        run: ./gradlew :app:compileDebugJavaWithJavac --no-daemon --stacktrace
+
+      - name: Compilar APK (assembleDebug)
+        if: success()
+        working-directory: android-inicializador
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Renomear APK
         run: |
