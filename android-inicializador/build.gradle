@@ -1,0 +1,4 @@
+// Configuração raiz do app Inicializador (sem dependências externas no app).
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}

@@ -1,0 +1,8 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+# Cópia do projeto web gerada no CI (a partir de ../public) — não versionar:
+app/src/main/assets/public/
